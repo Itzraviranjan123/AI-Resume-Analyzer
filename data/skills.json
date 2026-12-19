@@ -1,0 +1,85 @@
+
+{
+    "programming_languages": [
+        "python",
+        "java",
+        "javascript",
+        "typescript",
+        "c++",
+        "c#",
+        "ruby",
+        "php",
+        "go",
+        "rust",
+        "sql"
+    ],
+
+    "data_science": [
+        "machine learning",
+        "deep learning",
+        "artificial intelligence",
+        "pandas",
+        "numpy",
+        "scikit-learn",
+        "tensorflow",
+        "pytorch",
+        "matplotlib",
+        "seaborn",
+        "data analysis",
+        "data visualization",
+        "statistics",
+        "natural language processing"
+    ],
+
+    "web_development": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "node.js",
+        "django",
+        "flask",
+        "rest apis",
+        "fastapi",
+        "bootstrap",
+        "streamlit"
+    ],
+
+    "databases": [
+        "mysql",
+        "postgresql",
+        "mongodb",
+        "sqlite",
+        "oracle",
+        "database management",
+        "database management system"
+    ],
+
+    "tools": [
+        "git",
+        "github",
+        "docker",
+        "aws",
+        "azure",
+        "linux",
+        "excel",
+        "power bi",
+        "tableau",
+        "jupyter notebook",
+        "anaconda",
+        "vs code"
+    ],
+
+    "core_computer_science": [
+        "oop",
+        "data structures",
+        "algorithms",
+        "problem solving",
+        "object oriented programming",
+        "debugging",
+        "software development",
+        "software engineering",
+        "api development",
+        "testing"
+    ]
+}

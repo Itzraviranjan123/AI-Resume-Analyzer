@@ -1,58 +1,58 @@
 
-from src.resume_parser import ResumeParser
-from src.skills_extractor import SkillsExtractor
 from src.job_matcher import JobMatcher
 
 
-# Read Resume
-with open("sample_resume.pdf", "rb") as file:
-    resume_text = ResumeParser.parse_resume(file)
+def test_text_similarity():
+    score = JobMatcher.calculate_similarity(
+        "Python developer with SQL skills",
+        "Python developer with SQL experience"
+    )
+
+    assert 0 <= score <= 100
+    assert score > 0
 
 
-# Sample Job Description
-job_description = """
-We need a Python Developer with Python, SQL, Flask,
-Django, REST APIs, Machine Learning, Pandas, NumPy,
-MySQL, Git, Docker and AWS.
-"""
+def test_skill_match_percentage():
+    resume_skills = {
+        "programming_languages": ["python", "sql"]
+    }
+
+    job_skills = {
+        "programming_languages": ["python", "java", "sql"]
+    }
+
+    result = JobMatcher.calculate_skill_match(
+        resume_skills,
+        job_skills
+    )
+
+    assert result["percentage"] == 66.67
+    assert result["total_required"] == 3
+    assert result["total_matched"] == 2
 
 
-# Extract Skills
-extractor = SkillsExtractor()
+def test_missing_skills():
+    resume_skills = {
+        "programming_languages": ["python"]
+    }
 
-resume_skills = extractor.extract_skills(resume_text)
-job_skills = extractor.extract_skills(job_description)
+    job_skills = {
+        "programming_languages": ["python", "java"]
+    }
 
+    missing = JobMatcher.find_missing_skills(
+        resume_skills,
+        job_skills
+    )
 
-# Calculate Text Similarity
-score = JobMatcher.calculate_similarity(
-    resume_text,
-    job_description
-)
-
-
-# Calculate Skills Match
-skill_result = JobMatcher.calculate_skill_match(
-    resume_skills,
-    job_skills
-)
+    assert missing == ["java"]
 
 
-print("\n===== JOB MATCHING RESULT =====\n")
+def test_empty_job_skills():
+    result = JobMatcher.calculate_skill_match(
+        {"programming_languages": ["python"]},
+        {}
+    )
 
-print(f"Text Similarity Score: {score}%")
-
-print(
-    f"Skills Match Percentage: "
-    f"{skill_result['percentage']}%"
-)
-
-print("\nMatched Skills:")
-
-for skill in skill_result["matched_skills"]:
-    print("-", skill)
-
-print("\nMissing Skills:")
-
-for skill in skill_result["missing_skills"]:
-    print("-", skill)
+    assert result["percentage"] == 0
+    assert result["missing_skills"] == []

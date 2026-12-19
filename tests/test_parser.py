@@ -1,10 +1,11 @@
 
+import pytest
 from src.resume_parser import ResumeParser
 
-with open("sample_resume.pdf", "rb") as file:
 
-    text = ResumeParser.parse_resume(file)
+def test_parser_rejects_unsupported_file():
+    class FakeFile:
+        name = "resume.txt"
 
-    print("\n RESUME TEXT EXTRACTED SUCCESSFULLY!\n")
-
-    print(text)
+    with pytest.raises(ValueError):
+        ResumeParser.parse_resume(FakeFile())

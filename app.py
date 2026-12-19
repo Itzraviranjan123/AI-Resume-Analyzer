@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -8,6 +7,7 @@ from src.skills_extractor import SkillsExtractor
 from src.job_matcher import JobMatcher
 from src.resume_scorer import ResumeScorer
 from src.recommendations import RecommendationEngine
+from src.pdf_report import generate_pdf_report
 
 
 # ==========================================
@@ -278,7 +278,7 @@ if st.button("🚀 Analyze Resume"):
 
                     st.plotly_chart(
                         fig,
-                        use_container_width=True
+                        width="stretch"
                     )
 
                 else:
@@ -317,7 +317,7 @@ if st.button("🚀 Analyze Resume"):
 
                 st.plotly_chart(
                     score_fig,
-                    use_container_width=True
+                    width="stretch"
                 )
 
 
@@ -359,7 +359,7 @@ if st.button("🚀 Analyze Resume"):
 
                 st.plotly_chart(
                     category_fig,
-                    use_container_width=True
+                    width="stretch"
                 )
 
 
@@ -496,10 +496,26 @@ if st.button("🚀 Analyze Resume"):
             csv_data = report_df.to_csv(index=False).encode("utf-8")
 
             st.download_button(
-                label="⬇️ Download Analysis Report",
+                label="⬇️ Download CSV Report",
                 data=csv_data,
                 file_name="resume_analysis_report.csv",
                 mime="text/csv"
+            )
+
+            # Generate PDF report
+            pdf_data = generate_pdf_report(
+                resume_score=score_result["score"],
+                similarity_score=match_score,
+                skill_result=skill_result,
+                feedback=score_result["feedback"],
+                recommendations=recommendations
+            )
+
+            st.download_button(
+                label="📄 Download PDF Report",
+                data=pdf_data,
+                file_name="resume_analysis_report.pdf",
+                mime="application/pdf"
             )
 
 

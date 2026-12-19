@@ -1,58 +1,45 @@
 
-from src.resume_parser import ResumeParser
-from src.skills_extractor import SkillsExtractor
-from src.job_matcher import JobMatcher
-from src.resume_scorer import ResumeScorer
 from src.recommendations import RecommendationEngine
 
 
-# Read Resume
-with open("sample_resume.pdf", "rb") as file:
-    resume_text = ResumeParser.parse_resume(file)
+def test_missing_skills_recommendation():
+    result = RecommendationEngine.generate_recommendations(
+        "Education Experience Projects",
+        ["python", "docker"],
+        80
+    )
+
+    assert any(
+        "python" in item and "docker" in item
+        for item in result
+    )
 
 
-# Extract Resume Skills
-extractor = SkillsExtractor()
-resume_skills = extractor.extract_skills(resume_text)
+def test_missing_projects_recommendation():
+    result = RecommendationEngine.generate_recommendations(
+        "Education Experience",
+        [],
+        80
+    )
+
+    assert any("projects" in item.lower() for item in result)
 
 
-# Sample Job Description
-job_description = """
-We need a Python Developer with Python, SQL, Flask,
-Django, REST APIs, Machine Learning, Pandas, NumPy,
-MySQL, Git, Docker and AWS.
-"""
+def test_low_score_recommendation():
+    result = RecommendationEngine.generate_recommendations(
+        "Education Experience Projects",
+        [],
+        30
+    )
+
+    assert any("improve your resume" in item.lower() for item in result)
 
 
-# Extract Job Skills
-job_skills = extractor.extract_skills(job_description)
+def test_high_score_recommendation():
+    result = RecommendationEngine.generate_recommendations(
+        "Education Experience Projects",
+        [],
+        90
+    )
 
-
-# Find Missing Skills
-missing_skills = JobMatcher.find_missing_skills(
-    resume_skills,
-    job_skills
-)
-
-
-# Calculate Resume Score
-result = ResumeScorer.calculate_score(
-    resume_text,
-    resume_skills
-)
-
-
-# Generate Recommendations
-recommendations = RecommendationEngine.generate_recommendations(
-    resume_text,
-    missing_skills,
-    result["score"]
-)
-
-
-print("\n===== RESUME RECOMMENDATIONS =====\n")
-
-for index, recommendation in enumerate(
-    recommendations, start=1
-):
-    print(f"{index}. {recommendation}")
+    assert any("good basic structure" in item.lower() for item in result)

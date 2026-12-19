@@ -1,34 +1,48 @@
 
-from src.resume_parser import ResumeParser
-from src.skills_extractor import SkillsExtractor
 from src.resume_scorer import ResumeScorer
 
 
-# Read Resume
-with open("sample_resume.pdf", "rb") as file:
-    resume_text = ResumeParser.parse_resume(file)
+def test_resume_score_with_all_sections():
+    resume_text = """
+    Education
+    Experience
+    Projects
+    Email: test@example.com
+    Phone: 9876543210
+    """
+
+    skills = {
+        "programming_languages": [
+            "python", "java", "sql", "c++",
+            "javascript", "php", "ruby",
+            "go", "rust", "typescript"
+        ]
+    }
+
+    result = ResumeScorer.calculate_score(
+        resume_text,
+        skills
+    )
+
+    assert result["score"] == 100
+    assert result["feedback"] == []
 
 
-# Extract Skills
-extractor = SkillsExtractor()
-skills = extractor.extract_skills(resume_text)
+def test_resume_score_with_missing_sections():
+    result = ResumeScorer.calculate_score(
+        "Hello, I am a student.",
+        {}
+    )
+
+    assert 0 <= result["score"] <= 100
+    assert len(result["feedback"]) > 0
 
 
-# Calculate Resume Score
-result = ResumeScorer.calculate_score(
-    resume_text,
-    skills
-)
+def test_resume_score_without_skills():
+    result = ResumeScorer.calculate_score(
+        "Education Experience Projects",
+        {}
+    )
 
-
-print("\n===== RESUME ANALYSIS REPORT =====\n")
-
-print(f"Overall Resume Score: {result['score']}/100")
-
-print("\nFeedback:")
-
-if result["feedback"]:
-    for item in result["feedback"]:
-        print("-", item)
-else:
-    print("Great! Your resume contains all basic sections.")
+    assert result["score"] == 60
+    assert "Add more relevant technical skills." in result["feedback"]

@@ -1,19 +1,40 @@
-from src.resume_parser import ResumeParser
+
 from src.skills_extractor import SkillsExtractor
 
-with open("sample_resume.pdf", "rb") as file:
 
-    resume_text = ResumeParser.parse_resume(file)
+def test_extract_python_skill():
+    extractor = SkillsExtractor()
 
-extractor = SkillsExtractor()
+    result = extractor.extract_skills(
+        "I have experience in Python programming."
+    )
 
-skills = extractor.extract_skills(resume_text)
+    assert "programming_languages" in result
+    assert "python" in result["programming_languages"]
 
-print("\n===== EXTRACTED RESUME SKILLS =====\n")
 
-for category, skill_list in skills.items():
+def test_extract_multiple_skills():
+    extractor = SkillsExtractor()
 
-    print(category.upper())
+    result = extractor.extract_skills(
+        "Python, SQL, Pandas and Flask"
+    )
 
-    for skill in skill_list:
-        print("-", skill)
+    all_skills = [
+        skill
+        for skills in result.values()
+        for skill in skills
+    ]
+
+    assert "python" in all_skills
+    assert "sql" in all_skills
+    assert "pandas" in all_skills
+    assert "flask" in all_skills
+
+
+def test_empty_text_returns_no_skills():
+    extractor = SkillsExtractor()
+
+    result = extractor.extract_skills("")
+
+    assert result == {}
